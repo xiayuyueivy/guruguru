@@ -281,6 +281,16 @@ dialog .go{display:grid;gap:8px}
 #ask fieldset input{flex:none;width:20px;height:20px;margin:0;padding:0;accent-color:var(--gold)}
 #ask fieldset label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 #ask fieldset input:focus{outline:0}
+#w_ship .two>:last-child{grid-column:1/-1}
+#ask #w_ship label{flex-wrap:nowrap;white-space:nowrap;padding:0 11px}
+#w_swap{display:grid;gap:6px;margin-top:10px;padding:16px 14px 6px;border-radius:8px;background:#f0cb7414;box-shadow:inset 0 0 0 1px #f0cb7455}
+#w_swap[hidden]{display:none}
+#w_swap h2{margin:0 0 2px;font-size:18px;line-height:1.5;color:#ffe3a1;text-align:left}
+#w_swap p{margin:0;font-size:16px;line-height:1.6;color:#fff6e6;text-align:left}
+#w_swap p+label{margin-top:12px}
+#info #w_swap ul{margin:12px 0 0}
+#w_swap li{margin-bottom:8px;font-size:15px;line-height:1.55;color:#ffdfc4}
+#ask input:disabled{opacity:.6}
 #w_n{width:110px!important}
 #w_go{min-height:48px;margin-top:8px;border-radius:24px;background:var(--gold);color:#4a0810;font-weight:700;font-size:18px}
 #w_go:disabled{opacity:.6}
@@ -334,8 +344,14 @@ dialog .go{display:grid;gap:8px}
     <label for="w_ig">IG 帳號<small>（沒有可以不填）</small></label><input id="w_ig" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@"><small data-t="igTip"></small>
     <label for="w_n">想要幾份</label><input id="w_n" type="number" inputmode="numeric" min="1" max="20" step="1" value="1" required>
     <label for="w_note">備註<small data-t="noteTip"></small></label><textarea id="w_note" rows="3" maxlength="300"></textarea>
-    <fieldset id="w_ship"><legend>取件方式</legend><div class="two"><label><input type="radio" name="ship" value="賣貨便" required>賣貨便</label><label><input type="radio" name="ship" value="面交">台中面交</label></div></fieldset>
+    <fieldset id="w_ship"><legend>取件方式</legend><div class="two"><label><input type="radio" name="ship" value="賣貨便" required>賣貨便</label><label><input type="radio" name="ship" value="面交">台中面交</label><label><input type="radio" name="ship" value="交換">交換</label></div></fieldset>
     <fieldset id="w_at" hidden><legend>面交地點<small>（請選可以的地點）</small></legend><label><input type="checkbox" name="at" value="西區勤美、廣三SOGO">西區勤美、廣三SOGO</label><label><input type="checkbox" name="at" value="北區一中街">北區一中街</label><label><input type="checkbox" name="at" value="南屯區文心森林公園">南屯區文心森林公園</label></fieldset>
+    <div id="w_swap" hidden>
+      <h2 data-t="swapT"></h2><p data-t="swap1"></p><p data-t="swap2"></p><p data-t="swap3"></p>
+      <label for="w_to">收件人</label><input id="w_to" maxlength="30" autocomplete="name">
+      <label for="w_addr">收件地址<small data-t="addrTip"></small></label><textarea id="w_addr" rows="2" maxlength="150" autocomplete="street-address"></textarea>
+      <ul><li data-t="swap4"></li><li data-t="swap5"></li><li data-t="swap6"></li><li data-t="swap7"></li></ul>
+    </div>
     <button id="w_go">送出</button><p id="w_say" role="status"></p>
   </form>
   <div class="go"><a id="shop" target="_blank" rel="noopener" hidden>賣貨便<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/><circle cx="9.5" cy="20.5" r="1.3"/><circle cx="17.5" cy="20.5" r="1.3"/></svg></a><button id="shut">回去看鈔票</button></div>
@@ -366,7 +382,17 @@ dialog .go{display:grid;gap:8px}
   "pick": "選一張，往上抽出來",
   "spin": "拖著轉，360 度都能看；雙指或滾輪縮放",
   "wantMail": "之後會傳賣貨便連結|到 mail",
-  "wantMeet": "之後會寄 mail 或是 IG |跟你約面交"
+  "wantMeet": "之後會寄 mail 或是 IG |跟你約面交",
+  "wantSwap": "我的地址之後會寄 mail 給你",
+  "swapT": "寄一樣東西|跟我交換",
+  "swap1": "什麼都可以，明信片、信、小卡、貼紙，或是一張小紙條。",
+  "swap2": "想寫什麼也隨你，一句恭喜發財，或是把我當樹洞，都好。",
+  "swap3": "寫給我的內容|不會公開。",
+  "addrTip": "（含郵遞區號）",
+  "swap4": "我會在一月中到一月底|用平信寄出，希望年前|送到你手上。",
+  "swap5": "要寄給我的地址，之後會用 mail |告訴你。",
+  "swap6": "平信可能會寄丟，如果一直沒收到，|可以跟我說，還有餘量|就會補寄。",
+  "swap7": "你的地址|只用來寄這份，寄送都處理完|就刪除。"
  },
  "info": [
   "數量調查，盡量年前印刷，到時候再開賣貨便",
@@ -1009,19 +1035,21 @@ addEventListener('keydown',e=>{if(!document.querySelector('dialog[open]')&&(e.ke
 if(SHOP){$('shop').href=SHOP; $('shop').hidden=false; $('ask').hidden=true}
 const F={name:$('w_name'),mail:$('w_mail'),ig:$('w_ig'),n:$('w_n'),note:$('w_note')}, sent=JSON.parse(keep.get('want')||'null');
 const ships=[...document.querySelectorAll('#w_ship input')], ats=[...document.querySelectorAll('#w_at input')], shipOf=()=>(ships.find(x=>x.checked)||{}).value||'';
-const showAt=()=>$('w_at').hidden=shipOf()!=='面交'; ships.forEach(x=>x.onchange=showAt);
-if(sent){ships.forEach(x=>x.checked=x.value===sent.ship); ats.forEach(x=>x.checked=(sent.at||[]).includes(x.value)); showAt()}
-if(sent){for(const k in F)F[k].value=sent[k]??''; $('w_go').textContent='更新資料'; $('w_say').textContent=`你填過\u00a0${sent.n}\u00a0份，\u200b要改可以重新送出`}
+const showAt=()=>{const swap=shipOf()==='交換'; $('w_at').hidden=shipOf()!=='面交'; $('w_swap').hidden=!swap; $('w_to').required=$('w_addr').required=swap; // swapping is always one set
+  if(swap&&!F.n.disabled){F.n.dataset.was=F.n.value; F.n.value=1} else if(!swap&&F.n.disabled)F.n.value=F.n.dataset.was||1; F.n.disabled=swap}; ships.forEach(x=>x.onchange=showAt);
+if(sent){for(const k in F)F[k].value=sent[k]??''; ships.forEach(x=>x.checked=x.value===sent.ship); ats.forEach(x=>x.checked=(sent.at||[]).includes(x.value)); showAt(); $('w_go').textContent='更新資料'; $('w_say').textContent=`你填過\u00a0${sent.n}\u00a0份，\u200b要改可以重新送出`}
 $('ask').onsubmit=async e=>{
   e.preventDefault(); const v={name:F.name.value.trim(),mail:F.mail.value.trim(),ig:F.ig.value.trim().replace(/^@+/,''),n:+F.n.value,note:F.note.value.trim(),ship:shipOf()}, go=$('w_go');
   v.at=v.ship==='面交'?ats.filter(x=>x.checked).map(x=>x.value):[];
   if(!v.name){F.name.value=''; F.name.reportValidity(); return}
   if(v.ship==='面交'&&!v.at.length){$('w_say').textContent='請勾選面交地點，\u200b可以多選'; ats[0].focus(); $('w_say').scrollIntoView({block:'nearest'}); return}
+  const swap=v.ship==='交換', to=$('w_to').value.trim(), addr=$('w_addr').value.trim().replace(/\s*\n\s*/g,' '); // the address is sent, but never kept in this browser
+  if(swap&&!(to&&addr)){const x=to?$('w_addr'):$('w_to'); x.value=''; x.reportValidity(); return}
   go.disabled=true; $('w_say').textContent='送出中…';
   try{
-    if(COUNT.url)await call('want',{p:who,nick:v.name,mail:v.mail,ig:v.ig,qty:v.n,note:v.note,ship:v.ship,places:v.at});
+    if(COUNT.url)await call('want',{p:who,nick:v.name,mail:v.mail,ig:v.ig,qty:v.n,note:v.note,ship:v.ship,places:v.at,...(swap&&{recipient:to,address:addr})});
     keep.set('want',JSON.stringify(v)); go.textContent='更新資料';
-    $('w_say').textContent=COUNT.url?`收到了，\u200b${v.n}\u00a0份！\u200b${v.ship==='面交'?say_(TX.text.wantMeet):say_(TX.text.wantMail)}`:'這是預覽版，\u200b資料沒有送出';
+    $('w_say').textContent=COUNT.url?`收到了，\u200b${v.n}\u00a0份！\u200b${say_(TX.text[{面交:'wantMeet',交換:'wantSwap'}[v.ship]||'wantMail'])}`:'這是預覽版，\u200b資料沒有送出';
   }catch{$('w_say').textContent='沒有送出成功，\u200b請再試一次'}
   go.disabled=false; $('w_say').scrollIntoView({block:'nearest'});
 };
